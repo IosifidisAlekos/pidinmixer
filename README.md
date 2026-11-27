@@ -21,7 +21,7 @@ as the converted model.
 
 ## Results
 
-Change against the original model, with the model split over two devices (mean over three seeds; accuracy
+Change against the original model, with the model split over two devices (mean over three seeds. Accuracy
 changes in percentage points, MSE changes relative to the original MSE):
 
 | Model, dataset | Original | 12 bits per token | 48 bits per token | 120 bits per token |
@@ -34,8 +34,6 @@ changes in percentage points, MSE changes relative to the original MSE):
 | Data transmitted, MLP-Mixer (vs. FP32 activations) | | 2,048x less | 512x less | 205x less |
 | Data transmitted, TTM, per channel (vs. FP32 activations) | | 192x less | 59x less | 25x less |
 
-With three devices the losses are larger, in particular for short codes. See the paper for all results and for
-the comparison with FP16, INT8 and INT4 activations.
 
 ## Repository contents
 
@@ -91,7 +89,12 @@ python test_ttm.py --model_file models/pidin_ttm_ettm1_P2_b120_s0.pt
 If you use this code, please cite:
 
 ```
-<BibTeX entry of the paper>
+@misc{iosifidis2026pidinmixer,
+  title         = {Distributed Inference of Mixers via Pipelined Lookup-table Encoding},
+  author        = {Iosifidis, Alexandros},
+  year          = {2026},
+  eprint        = {arXiv:YYMM.NNNNN}
+}
 ```
 
 ## License
