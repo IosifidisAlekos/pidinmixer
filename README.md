@@ -21,8 +21,8 @@ as the converted model.
 
 ## Results
 
-Change against the original model, with the model split over two devices (mean over three seeds. Accuracy
-changes in percentage points, MSE changes relative to the original MSE):
+Change against the original model, with the model split over two devices, as mean over three seeds. Accuracy
+changes are in percentage points, and MSE changes are relative to the original MSE.
 
 | Model, dataset | Original | 12 bits per token | 48 bits per token | 120 bits per token |
 |---|---|---|---|---|
@@ -33,7 +33,6 @@ changes in percentage points, MSE changes relative to the original MSE):
 | TTM, Weather (test MSE) | 0.1424 | +0.4% | +0.5% | +0.2% |
 | Data transmitted, MLP-Mixer (vs. FP32 activations) | | 2,048x less | 512x less | 205x less |
 | Data transmitted, TTM, per channel (vs. FP32 activations) | | 192x less | 59x less | 25x less |
-
 
 ## Repository contents
 
@@ -51,7 +50,7 @@ code/tests/          test_exactness.py: the split model run from the codes gives
 Python 3.10 or newer, and a GPU (the scripts also run on a CPU, much more slowly).
 
 ```
-git clone https://github.com/<user>/pidinmixer.git
+git clone https://github.com/IosifidisAlekos/pidinmixer.git
 cd pidinmixer
 pip install -r requirements.txt
 ```
@@ -80,6 +79,38 @@ python test_ttm.py --model_file models/pidin_ttm_ettm1_P2_b120_s0.pt
 - `python code/tests/test_exactness.py` checks that the split model, run from the codes, computes the same output
   as the converted model.
 
+## Model files
+
+The trained models are on the Hugging Face hub: https://huggingface.co/alekjo/pidinmixer
+
+| File | Model | Result |
+|---|---|---|
+| `pidin_mlp_mixer_cifar10_P2_b120_s0.pt` | PiDIn-MLP-Mixer, CIFAR-10, 2 devices, 120 bits per token | test accuracy 0.9631% (original model: 0.9736%) |
+| `pidin_ttm_ettm1_P2_b120_s2.pt` | PiDIn-TTM, ETTm1, 2 devices, 120 bits per patch row | test MSE 0.2836 (original model: 0.2836) |
+
+Each model was selected among three training runs (seeds 0, 1 and 2) by its validation result (accuracy or MSE),
+without using the test set. The `.json` file next to each model holds its settings and results. To download and
+evaluate the models:
+
+```
+python -c "from huggingface_hub import hf_hub_download; hf_hub_download('alekjo/pidinmixer', 'pidin_mlp_mixer_cifar10_P2_b120_s0.pt', local_dir='models')"
+python test_mlp_mixer.py --model_file models/pidin_mlp_mixer_cifar10_P2_b120_s0.pt
+
+python -c "from huggingface_hub import hf_hub_download; hf_hub_download('alekjo/pidinmixer', 'pidin_ttm_ettm1_P2_b120_s2.pt', local_dir='models')"
+python test_ttm.py --model_file models/pidin_ttm_ettm1_P2_b120_s2.pt
+```
+
+## Notes
+
+- MLP-Mixer: `test_mlp_mixer.py` runs the split model device by device. The message of a sending device holds only
+  the codes: one integer per token, or the d levels of every token for codes longer than b_max bits.
+- TTM reshapes its activations between backbone levels and has an adapter between backbone and decoder, so it is
+  not cut into separate programs. Instead, every split layer encodes its input as the sending device does and
+  decodes the message as the receiving device does, inside TTM's forward pass. TTM also needs the mean and the
+  standard deviation of every series (64 bits per channel), which are counted in all message sizes.
+- Datasets: CIFAR-10 and CIFAR-100 through torchvision, ETTm1 and ETTm2 from the ETDataset GitHub repository, and
+  Weather from the Hugging Face dataset `thuml/Time-Series-Library`. Standard splits are used (CIFAR: a fixed 10%
+  of the training images for validation; ETT: 12/4/4 months; Weather: 70/10/20%).
 
 ## Citation
 
@@ -90,9 +121,16 @@ If you use this code, please cite:
   title         = {Distributed Inference of Mixers via Pipelined Lookup-table Encoding},
   author        = {Iosifidis, Alexandros},
   year          = {2026},
-  eprint        = {arXiv:YYMM.NNNNN}
+  eprint        = {YYMM.NNNNN},
+  archivePrefix = {arXiv}
 }
 ```
+
+## Acknowledgment
+
+We acknowledge funding from the European Union's Horizon Europe research and innovation actions under grant
+agreement No 101298393. The work only reflects the authors' views. The EU Agency is not responsible for any use
+that may be made of the information it contains.
 
 ## License
 
