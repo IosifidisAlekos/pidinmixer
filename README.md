@@ -80,9 +80,6 @@ python test_ttm.py --model_file models/pidin_ttm_ettm1_P2_b120_s0.pt
 - `python code/tests/test_exactness.py` checks that the split model, run from the codes, computes the same output
   as the converted model.
 
-## Model files
-
-<Links to the trained PiDIn-MLP-Mixer (CIFAR-10) and PiDIn-TTM (ETTm1) model files.>
 
 ## Citation
 
