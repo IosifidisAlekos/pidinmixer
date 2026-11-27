@@ -85,16 +85,19 @@ The trained models are on the Hugging Face hub: https://huggingface.co/alekjo/pi
 
 | File | Model | Result |
 |---|---|---|
-| `pidin_mlp_mixer_cifar10_P2_b120_s0.pt` | PiDIn-MLP-Mixer, CIFAR-10, 2 devices, 120 bits per token | test accuracy 0.9631% (original model: 0.9736%) |
-| `pidin_ttm_ettm1_P2_b120_s2.pt` | PiDIn-TTM, ETTm1, 2 devices, 120 bits per patch row | test MSE 0.2836 (original model: 0.2836) |
+| `pidin_mlp_mixer_cifar10_P2_b120_s1.pt` | PiDIn-MLP-Mixer, CIFAR-10, 2 devices, 120 bits per token | test accuracy 96.35% (its original model: 97.44%) |
+| `pidin_ttm_ettm1_P2_b120_s2.pt` | PiDIn-TTM, ETTm1, 2 devices, 120 bits per patch row | test MSE 0.2836 (its original model: 0.2836) |
+
+These are the results of the two released models, each compared with the original model it was converted from.
+The table in Results gives the means over three seeds of the runs in the paper, each with its own original model.
 
 Each model was selected among three training runs (seeds 0, 1 and 2) by its validation result (accuracy or MSE),
 without using the test set. The `.json` file next to each model holds its settings and results. To download and
 evaluate the models:
 
 ```
-python -c "from huggingface_hub import hf_hub_download; hf_hub_download('alekjo/pidinmixer', 'pidin_mlp_mixer_cifar10_P2_b120_s0.pt', local_dir='models')"
-python test_mlp_mixer.py --model_file models/pidin_mlp_mixer_cifar10_P2_b120_s0.pt
+python -c "from huggingface_hub import hf_hub_download; hf_hub_download('alekjo/pidinmixer', 'pidin_mlp_mixer_cifar10_P2_b120_s1.pt', local_dir='models')"
+python test_mlp_mixer.py --model_file models/pidin_mlp_mixer_cifar10_P2_b120_s1.pt
 
 python -c "from huggingface_hub import hf_hub_download; hf_hub_download('alekjo/pidinmixer', 'pidin_ttm_ettm1_P2_b120_s2.pt', local_dir='models')"
 python test_ttm.py --model_file models/pidin_ttm_ettm1_P2_b120_s2.pt
@@ -117,12 +120,11 @@ python test_ttm.py --model_file models/pidin_ttm_ettm1_P2_b120_s2.pt
 If you use this code, please cite:
 
 ```
-@misc{iosifidis2026pidinmixer,
-  title         = {Distributed Inference of Mixers via Pipelined Lookup-table Encoding},
-  author        = {Iosifidis, Alexandros},
-  year          = {2026},
-  eprint        = {YYMM.NNNNN},
-  archivePrefix = {arXiv}
+@article{iosifidis2026pidinmixer,
+  title   = {Distributed Inference of Mixers via Pipelined Lookup-table Encoding},
+  author  = {Iosifidis, Alexandros},
+  year    = {2026},
+  journal = {arXiv:YYMM.NNNNN}
 }
 ```
 
