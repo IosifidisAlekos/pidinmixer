@@ -124,7 +124,7 @@ If you use this code, please cite:
   title   = {Distributed Inference of Mixers via Pipelined Lookup-table Encoding},
   author  = {Iosifidis, Alexandros},
   year    = {2026},
-  journal = {arXiv:YYMM.NNNNN}
+  journal = {arXiv:2611.39396}
 }
 ```
 
